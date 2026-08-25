@@ -1,5 +1,4 @@
 function Filter({ filter, setFilter, onClearCompleted, itemsLeft }) {
-
   return (
     <>
       <div className="px-4 py-4 flex items-center justify-between hover:cursor-pointer bg-white dark:bg-[#25273c] border-b border-gray-200 dark:border-gray-700 rounded-b-lg text-[hsl(236,9%,61%)] overflow-hidden">

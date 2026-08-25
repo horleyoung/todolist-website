@@ -50,17 +50,38 @@ function App() {
     setIsDark((prev) => !prev);
   }
 
+  //add Item
   function addItem(text, completed) {
     const newTodo = {
       id: Date.now(),
       text: text,
       completed, //  start completed if user clicked the checkbox
+      isEditing: false,
     };
     setItems((prevItems) => {
       return [...prevItems, newTodo];
     });
   }
 
+  //editing todo item
+  function toggleEdit(id) {
+    setItems((prevItems) =>
+      prevItems.map((item, index) =>
+        item.id === id ? { ...item, isEditing: !item.isEditing } : item,
+      ),
+    );
+  }
+
+  //update todo item text
+  function updateTodo(id, newText) {
+    setItems((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, text: newText, isEditing: false } : todo,
+      ),
+    );
+  }
+
+  // delete todo item
   function deleteItem(id) {
     setItems((prevItems) => prevItems.filter((todo) => todo.id !== id));
   }
@@ -85,51 +106,14 @@ function App() {
 
   const itemsLeft = items.filter((todo) => !todo.completed).length;
 
-  // draggable
-  // const draggedIdRef = useRef(null);
-  // const overIdRef = useRef(null);
-
-  // function handleDragStart(id) {
-  //   draggedIdRef.current = id;
-  // }
-
-  // function handleDragEnter(id) {
-  //   overIdRef.current = id;
-  // }
-
-  // function handleDragEnd() {
-  //   draggedIdRef.current = null;
-  //   overIdRef.current = null;
-  // }
-
-  // function handleDrop() {
-  //   const draggedId = draggedIdRef.current;
-  //   const overId = overIdRef.current;
-
-  //   if (!draggedId || !overId || draggedId === overId) return;
-
-  //   setItems((prev) => {
-  //     const fromIndex = prev.findIndex((t) => t.id === draggedId);
-  //     const toIndex = prev.findIndex((t) => t.id === overId);
-  //     if (fromIndex === -1 || toIndex === -1) return prev;
-
-  //     const next = [...prev];
-  //     const [moved] = next.splice(fromIndex, 1);
-  //     next.splice(toIndex, 0, moved);
-  //     return next;
-  //   });
-
-  //   handleDragEnd();
-  // }
-
-  //using dnd
+  //drag code using dnd
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 8 }, // prevents accidental drags
     }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 150, tolerance: 5 }, // nicer on mobile
-    })
+    }),
   );
 
   function handleDragEnd(event) {
@@ -145,7 +129,6 @@ function App() {
     });
   }
 
-
   //handle drag for mobile
   return (
     <div className="min-h-screen bg-lightBg dark:bg-darkBg transition-colors duration-500">
@@ -155,32 +138,42 @@ function App() {
 
       <div className="max-w-lg mx-auto px-4 mt-4">
         {items.length > 0 && (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={filteredItems.map((t) => t.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <ul className="rounded-t-lg overflow-hidden">
-                {filteredItems.map((todo) => (
-                  <TodoItem
-                    key={todo.id}
-                    id={todo.id}                 // ✅ IMPORTANT
-                    text={todo.text}
-                    completed={todo.completed}
-                    onDelete={() => deleteItem(todo.id)}
-                    onToggle={() => toggleComplete(todo.id)}
-                  />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
-
+          <>
+            {filteredItems.length > 0 ? (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={filteredItems.map((t) => t.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <ul className="rounded-t-lg overflow-hidden">
+                    {filteredItems.map((todo) => (
+                      <TodoItem
+                        key={todo.id}
+                        id={todo.id}
+                        text={todo.text}
+                        completed={todo.completed}
+                        isEditing={todo.isEditing}
+                        onDelete={() => deleteItem(todo.id)}
+                        onToggle={() => toggleComplete(todo.id)}
+                        onEdit={() => toggleEdit(todo.id)}
+                        onUpdate={(newText) => updateTodo(todo.id, newText)}
+                      />
+                    ))}
+                  </ul>
+                </SortableContext>
+              </DndContext>
+            ) : (
+              <div className="bg-white dark:bg-[#25273c] px-4 py-8 text-center text-gray-400 dark:text-gray-500 rounded-t-lg">
+                {filter === "active" && "No active todos"}
+                {filter === "completed" && "No completed todos"}
+              </div>
+            )}
+          </>
         )}
-
         {items.length > 0 && (
           <Filter
             filter={filter}
