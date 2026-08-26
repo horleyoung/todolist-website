@@ -1,11 +1,9 @@
 import crossIcon from "../assets/images/icon-cross.svg";
 import checkIcon from "../assets/images/icon-check.svg";
-import { Pencil } from "lucide-react";
-import { X } from "lucide-react";
-import { useState } from "react";
+import { Pencil, X, GripVertical } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useMemo } from "react";
 
 function TodoItem(props) {
   const [editText, setEditText] = useState(props.text);
@@ -29,27 +27,47 @@ function TodoItem(props) {
     transition,
   };
 
-  // true on real touch devices (most phones/tablets)
-  const isTouchDevice = useMemo(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(pointer: coarse)").matches;
-  }, []);
+  // const isTouchDevice = useMemo(() => {
+  //   if (typeof window === "undefined") return false;
+  //   return window.matchMedia("(pointer: coarse)").matches;
+  // }, []);
+  const [isTouchDevice, setIsTouchDevice] = useState(() => {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(pointer: coarse)").matches;
+});
 
-  // If touch: listeners go to handle only
-  const liDragProps = isTouchDevice ? {} : { ...attributes, ...listeners };
-  const handleDragProps = isTouchDevice ? { ...attributes, ...listeners } : {};
+useEffect(() => {
+  const mql = window.matchMedia("(pointer: coarse)");
+  const handleChange = (e) => setIsTouchDevice(e.matches);
+
+  mql.addEventListener("change", handleChange);
+  return () => mql.removeEventListener("change", handleChange);
+}, []);
 
   return (
     <li
       ref={setNodeRef}
       style={style}
       className={[
-        "group flex items-center gap-4 bg-white dark:bg-[#25273c] px-4 py-4 border-b border-gray-200 dark:border-gray-700",
+        "group flex items-center gap-3 bg-white dark:bg-[#25273c] px-4 py-4 border-b border-gray-200 dark:border-gray-700",
         !isTouchDevice ? "cursor-grab active:cursor-grabbing" : "",
         isDragging ? "opacity-60" : "",
       ].join(" ")}
       {...(!isTouchDevice ? { ...attributes, ...listeners } : {})}
     >
+      {/* drag handle - touch only */}
+      {isTouchDevice && (
+        <button
+          type="button"
+          className="shrink-0 text-gray-300 dark:text-gray-600 active:cursor-grabbing touch-none"
+          aria-label="Drag to reorder"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="w-4 h-4" />
+        </button>
+      )}
+
       {/* checkbox */}
       <button
         type="button"
@@ -74,7 +92,7 @@ function TodoItem(props) {
         <input
           value={editText}
           onChange={(e) => setEditText(e.target.value)}
-          onBlur={handleUpdate} // save on click away
+          onBlur={handleUpdate}
           onKeyDown={(e) => {
             if (e.key === "Enter") handleUpdate();
           }}
@@ -83,6 +101,10 @@ function TodoItem(props) {
         />
       ) : (
         <p
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onEdit();
+          }}
           className={[
             "flex-1 cursor-pointer",
             props.completed
@@ -93,6 +115,7 @@ function TodoItem(props) {
           {props.text}
         </p>
       )}
+
       {/* edit pencil icon */}
       {!props.isEditing && (
         <button
@@ -102,19 +125,19 @@ function TodoItem(props) {
             props.onEdit();
           }}
         >
-          <Pencil
-            className="w-5 h-5 text-gray-400 md:hidden group-hover:block group-hover:md:block hover:text-blue-500"
-          />
+          <Pencil className="w-4 h-4 text-gray-400 md:hidden group-hover:block group-hover:md:block hover:text-blue-500" />
         </button>
       )}
+
       {/* delete */}
-      <button type="button" onClick={(e) => {
-        e.stopPropagation();
-        props.onDelete();
-      }}>
-        <X
-          className="w-5 h-5 md:hidden group-hover:block group-hover:md:block hover:brightness-75 hover:text-red-500"
-        />
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          props.onDelete();
+        }}
+      >
+        <X className="w-4 h-4 text-gray-400 md:hidden group-hover:block group-hover:md:block hover:text-red-500 transition-colors" />
       </button>
     </li>
   );
