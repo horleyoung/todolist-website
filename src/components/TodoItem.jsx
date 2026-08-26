@@ -27,10 +27,6 @@ function TodoItem(props) {
     transition,
   };
 
-  // const isTouchDevice = useMemo(() => {
-  //   if (typeof window === "undefined") return false;
-  //   return window.matchMedia("(pointer: coarse)").matches;
-  // }, []);
   const [isTouchDevice, setIsTouchDevice] = useState(() => {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(pointer: coarse)").matches;
