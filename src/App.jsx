@@ -8,7 +8,6 @@ import {
   DndContext,
   closestCenter,
   PointerSensor,
-  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -107,14 +106,11 @@ function App() {
   const itemsLeft = items.filter((todo) => !todo.completed).length;
 
   //drag code using dnd
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 8 }, // prevents accidental drags
-    }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 150, tolerance: 5 }, // nicer on mobile
-    }),
-  );
+const sensors = useSensors(
+  useSensor(PointerSensor, {
+    activationConstraint: { distance: 8 },
+  })
+);
 
   function handleDragEnd(event) {
     const { active, over } = event;
