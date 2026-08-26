@@ -94,3 +94,4 @@ Loading todos and theme preference from `localStorage` on mount, and saving on e
 
 - Frontend Mentor - https://www.frontendmentor.io/profile/horleyoung
 - GitHub - github.com/horleyoung
+- x handle - https://x.com/Horley_blaq
