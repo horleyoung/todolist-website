@@ -37,8 +37,8 @@ Users should be able to:
 
 ### Links
 
-- Solution URL: [Add your GitHub repo link here]
-- Live Site URL: [Add your deployed live link here]
+- Solution URL: https://github.com/horleyoung/todolist-website.git
+- Live Site URL: https://todolist-website-one.vercel.app/
 
 ## My Process
 
@@ -92,5 +92,5 @@ Loading todos and theme preference from `localStorage` on mount, and saving on e
 
 ## Author
 
-- Frontend Mentor - [Add your Frontend Mentor username here]
-- GitHub - [Add your GitHub username here]
+- Frontend Mentor - https://www.frontendmentor.io/profile/horleyoung
+- GitHub - github.com/horleyoung
