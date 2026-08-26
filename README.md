@@ -64,6 +64,9 @@ Initially my todo list showed an empty `<li>` even with zero todos, because I wa
 )}
 ```
 
+**Touch sensor and pointer issues**
+Touch drag-and-drop needed its own affordance My first pass at touch dragging didn't work at all on a real phone (it worked in a mobile simulator extension but not in DevTools' device toolbar or, more importantly, on my actual device). The fix was twofold: using PointerSensor alone instead of combining it with TouchSensor (they were conflicting over the same events), and adding a visible grip-dot drag handle that only renders on touch devices — since tapping anywhere on a row isn't a discoverable way to start a drag the way hover-and-grab is on desktop.
+
 **Event propagation with nested clickable elements**
 When I added click-to-edit on a todo item, clicking the checkbox or delete button inside the same `<li>` was also triggering edit mode because of event bubbling. Adding `e.stopPropagation()` inside those inner button handlers fixed it:
 
@@ -78,7 +81,20 @@ onClick={(e) => {
 I learned the hard way that Tailwind classes like `hover:text-red-500` don't work on icons loaded via `<img src="icon.svg" />`, because the browser treats it as an opaque external image. Switching to `lucide-react`, which renders real inline `<svg>` elements using `currentColor`, made Tailwind's color utilities work correctly on hover.
 
 **`useMemo` only runs once on mount**
-I used `useMemo` with an empty dependency array to detect touch devices for drag-and-drop, not realizing this only calculates the value once when the component first mounts. This caused inconsistent behavior when testing with Chrome DevTools' device toolbar (which toggles emulation on an already-loaded page) versus a dedicated mobile simulator (which loads the page fresh in touch mode).
+useMemo only runs once on mount I initially used useMemo with an empty dependency array to detect touch devices for drag-and-drop, not realizing this only calculates the value once when the component first mounts. This caused inconsistent behavior when testing with Chrome DevTools' device toolbar (which toggles emulation on an already-loaded page) versus a dedicated mobile simulator (which loads the page fresh in touch mode) — the grip handle for mobile dragging wouldn't show/hide until a full page refresh. I fixed it by switching to useState + a matchMedia change listener in useEffect, so touch detection updates live instead of only on mount:
+
+```jsx
+const [isTouchDevice, setIsTouchDevice] = useState(() =>
+  window.matchMedia("(pointer: coarse)").matches
+);
+
+useEffect(() => {
+  const mql = window.matchMedia("(pointer: coarse)");
+  const handleChange = (e) => setIsTouchDevice(e.matches);
+  mql.addEventListener("change", handleChange);
+  return () => mql.removeEventListener("change", handleChange);
+}, []);
+```
 
 **Persisting state safely to localStorage**
 Loading todos and theme preference from `localStorage` on mount, and saving on every change via `useEffect`, so the app remembers state across refreshes without needing a backend.
