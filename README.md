@@ -1,16 +1,97 @@
-# React + Vite
+# Frontend Mentor - Todo App Solution
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is my solution to the [Todo App challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/todo-app-Su1_KokOW). Frontend Mentor challenges help developers improve their coding skills by building realistic projects.
 
-Currently, two official plugins are available:
+## Table of Contents
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- [Overview](#overview)
+  - [The Challenge](#the-challenge)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+- [My Process](#my-process)
+  - [Built With](#built-with)
+  - [What I Learned](#what-i-learned)
+  - [Continued Development](#continued-development)
+- [Author](#author)
 
-## React Compiler
+## Overview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### The Challenge
 
-## Expanding the ESLint configuration
+Users should be able to:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- View the optimal layout for the app depending on their device's screen size
+- See hover states for all interactive elements on the page
+- Add new todos to the list
+- Mark todos as complete
+- Delete todos from the list
+- Filter by all/active/complete todos
+- Clear all completed todos
+- Toggle light and dark mode
+- **Bonus:** Drag and drop to reorder items on the list
+
+### Screenshot
+
+<img width="950" height="448" alt="todo screenshot" src="https://github.com/user-attachments/assets/39825f25-788a-4097-8ee7-71627eab5084" />
+
+
+### Links
+
+- Solution URL: https://github.com/horleyoung/todolist-website.git
+- Live Site URL: https://todolist-website-one.vercel.app/
+
+## My Process
+
+### Built With
+
+- React (Vite)
+- Tailwind CSS
+- [@dnd-kit](https://dndkit.com/) - drag and drop reordering
+- [Lucide React](https://lucide.dev/) - icons
+- LocalStorage API - persisting todos and theme across sessions
+- Mobile-first responsive workflow
+
+### What I Learned
+
+**Conditional rendering with empty states**
+Initially my todo list showed an empty `<li>` even with zero todos, because I was calling `.map()` on an empty array while still rendering wrapper markup unconditionally. I learned to gate rendering with `items.length > 0` checks, and later extended this to show a friendly "No active/completed todos" message when a filter has no matches, instead of leaving blank space:
+
+```jsx
+{filteredItems.length > 0 ? (
+  <ul>{/* render todos */}</ul>
+) : (
+  <div>No completed todos</div>
+)}
+```
+
+**Event propagation with nested clickable elements**
+When I added click-to-edit on a todo item, clicking the checkbox or delete button inside the same `<li>` was also triggering edit mode because of event bubbling. Adding `e.stopPropagation()` inside those inner button handlers fixed it:
+
+```jsx
+onClick={(e) => {
+  e.stopPropagation();
+  props.onToggle();
+}}
+```
+
+**Inline SVGs vs `<img>` for hover styling**
+I learned the hard way that Tailwind classes like `hover:text-red-500` don't work on icons loaded via `<img src="icon.svg" />`, because the browser treats it as an opaque external image. Switching to `lucide-react`, which renders real inline `<svg>` elements using `currentColor`, made Tailwind's color utilities work correctly on hover.
+
+**`useMemo` only runs once on mount**
+I used `useMemo` with an empty dependency array to detect touch devices for drag-and-drop, not realizing this only calculates the value once when the component first mounts. This caused inconsistent behavior when testing with Chrome DevTools' device toolbar (which toggles emulation on an already-loaded page) versus a dedicated mobile simulator (which loads the page fresh in touch mode).
+
+**Persisting state safely to localStorage**
+Loading todos and theme preference from `localStorage` on mount, and saving on every change via `useEffect`, so the app remembers state across refreshes without needing a backend.
+
+### Continued Development
+
+- Add automated tests for core logic (add/edit/delete/toggle todo)
+- Explore adding optional due dates/reminders as a separate v2 without disrupting the original design's minimalism
+- Improve accessibility further (full keyboard navigation, more thorough `aria-label` coverage)
+- Revisit touch-device detection to be reactive rather than mount-only, for more robust cross-device behavior
+
+## Author
+
+- Frontend Mentor - https://www.frontendmentor.io/profile/horleyoung
+- GitHub - https://github.com/horleyoung
+- x handle - https://x.com/Horley_blaq
