@@ -25,11 +25,12 @@ function Filter({ filter, setFilter, onClearCompleted, itemsLeft }) {
             Completed
           </button>
         </div>
-        <p
+        <button
+          type="button"
           onClick={onClearCompleted}
           className="text-sm hover:text-gray-700 hover:cursor-pointer dark:hover:text-gray-200">
           Clear Completed
-        </p>
+        </button>
       </div>
 
       {/* small screens */}

@@ -1,18 +1,20 @@
 import crossIcon from "../assets/images/icon-cross.svg";
 import checkIcon from "../assets/images/icon-check.svg";
 import { Pencil, X, GripVertical } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 function TodoItem(props) {
   const [editText, setEditText] = useState(props.text);
-
   function handleUpdate() {
-    if (!editText.trim()) return;
+    if (!editText.trim()) {
+      setEditText(props.text); // reset input back to original text
+      props.onEdit(); 
+      return;
+    }
     props.onUpdate(editText);
   }
-
   const {
     attributes,
     listeners,
@@ -27,46 +29,34 @@ function TodoItem(props) {
     transition,
   };
 
-  const [isTouchDevice, setIsTouchDevice] = useState(() => {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(pointer: coarse)").matches;
-});
-
-useEffect(() => {
-  const mql = window.matchMedia("(pointer: coarse)");
-  const handleChange = (e) => setIsTouchDevice(e.matches);
-
-  mql.addEventListener("change", handleChange);
-  return () => mql.removeEventListener("change", handleChange);
-}, []);
-
   return (
     <li
       ref={setNodeRef}
       style={style}
       className={[
-        "group flex items-center gap-3 bg-white dark:bg-[#25273c] px-4 py-4 border-b border-gray-200 dark:border-gray-700",
-        !isTouchDevice ? "cursor-grab active:cursor-grabbing" : "",
+        "group flex items-center gap-3 bg-white dark:bg-[#25273c] px-4 py-4 border-b border-gray-200 dark:border-gray-700  ",
         isDragging ? "opacity-60" : "",
       ].join(" ")}
-      {...(!isTouchDevice ? { ...attributes, ...listeners } : {})}
     >
-      {/* drag handle - touch only */}
-      {isTouchDevice && (
-        <button
-          type="button"
-          className="shrink-0 text-gray-300 dark:text-gray-600 active:cursor-grabbing touch-none"
-          aria-label="Drag to reorder"
-          {...attributes}
-          {...listeners}
-        >
-          <GripVertical className="w-4 h-4" />
-        </button>
-      )}
+      {/* drag handle - always rendered now, not just touch */}
+      <button
+        type="button"
+        aria-label={`Drag to reorder "${props.text}"`}
+        className="shrink-0 text-gray-300 dark:text-gray-600 cursor-grab active:cursor-grabbing touch-none md:opacity-40 md:group-hover:opacity-100 transition-opacity"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="w-4 h-4" />
+      </button>
 
       {/* checkbox */}
       <button
         type="button"
+        aria-label={
+          props.completed
+            ? `Mark "${props.text}" as not complete`
+            : `Mark "${props.text}" as complete`
+        }
         onClick={(e) => {
           e.stopPropagation();
           props.onToggle();
@@ -83,7 +73,7 @@ useEffect(() => {
         )}
       </button>
 
-      {/* TEXT OR INPUT */}
+      {/* TEXT OR INPUT — unchanged */}
       {props.isEditing ? (
         <input
           value={editText}
@@ -92,7 +82,7 @@ useEffect(() => {
           onKeyDown={(e) => {
             if (e.key === "Enter") handleUpdate();
           }}
-          className="flex-1 bg-transparent outline-none text-gray-700 dark:text-gray-200"
+          className="flex-1 bg-transparent outline-none border-y border-transparent focus-visible:border-blue-500 rounded text-gray-700 dark:text-gray-200"
           autoFocus
         />
       ) : (
@@ -112,28 +102,30 @@ useEffect(() => {
         </p>
       )}
 
-      {/* edit pencil icon */}
+      {/* edit pencil icon — unchanged */}
       {!props.isEditing && (
         <button
           type="button"
+          aria-label={`Edit "${props.text}"`}
           onClick={(e) => {
             e.stopPropagation();
             props.onEdit();
           }}
         >
-          <Pencil className="w-4 h-4 text-gray-400 md:hidden group-hover:block group-hover:md:block hover:text-blue-500" />
+          <Pencil className="w-4 h-4 text-gray-400 md:hidden group-hover:block group-focus-within:block group-hover:md:block hover:text-blue-500" />
         </button>
       )}
 
-      {/* delete */}
+      {/* delete — unchanged */}
       <button
         type="button"
+        aria-label={`Delete "${props.text}"`}
         onClick={(e) => {
           e.stopPropagation();
           props.onDelete();
         }}
       >
-        <X className="w-4 h-4 text-gray-400 md:hidden group-hover:block group-hover:md:block hover:text-red-500 transition-colors" />
+        <X className="w-4 h-4 text-gray-400 md:hidden group-hover:block group-focus-within:block group-hover:md:block hover:text-red-500 transition-colors" />
       </button>
     </li>
   );

@@ -127,7 +127,7 @@ const sensors = useSensors(
 
   //handle drag for mobile
   return (
-    <div className="min-h-screen bg-lightBg dark:bg-darkBg transition-colors duration-500">
+    <main className="min-h-screen bg-lightBg dark:bg-darkBg transition-colors duration-500">
       <Header isDark={isDark} toggleTheme={toggleTheme} />
 
       <TodoInput onAdd={addItem} />
@@ -181,7 +181,7 @@ const sensors = useSensors(
       </div>
       {/* render list only when items exist */}
       {items.length > 0 && <Hint />}
-    </div>
+    </main>
   );
 }
 
